@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root, [data-theme='dark'] { --bg:6 11 23; --surface:14 22 38; --surface2:19 29 49; --line:148 163 184; --fg:230 237 247; --muted:148 163 184; --accent:56 189 248; --accent2:45 212 191; color-scheme: dark; }
+[data-theme='light'] { --bg:248 250 252; --surface:255 255 255; --surface2:241 245 249; --line:100 116 139; --fg:15 23 42; --muted:71 85 105; --accent:3 105 161; --accent2:15 118 110; color-scheme: light; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { @apply bg-bg font-sans text-fg antialiased; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 6px; }
+
+/* Card spotlight: only on devices with a real pointer, never with reduced motion */
+.spot { position: relative; overflow: hidden; }
+.spot::before { content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .3s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / .12), transparent 70%); }
+
+/* Hero: soft glow + grid that only appears near the cursor */
+.hero-fx { --mx: 50%; --my: 35%; }
+.hero-fx .fx { display: none; }
+.glow-fx { background: radial-gradient(420px circle at var(--mx) var(--my), rgb(var(--accent) / .1), transparent 70%); }
+.grid-fx { background-image: linear-gradient(rgb(var(--line) / .2) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line) / .2) 1px, transparent 1px);
+  background-size: 44px 44px; -webkit-mask-image: radial-gradient(260px circle at var(--mx) var(--my), #000, transparent);
+  mask-image: radial-gradient(260px circle at var(--mx) var(--my), #000, transparent); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spot:hover::before { opacity: 1; }
+  .hero-fx .fx { display: block; }
+}
+
+/* Profile glow: default, hover, and click pulse */
+.avatar { position: relative; border-radius: 9999px; border: 2px solid rgb(var(--accent) / .7); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 28px rgb(var(--accent) / .35), 0 0 80px rgb(var(--accent) / .2); transition: transform .4s ease, box-shadow .4s ease; }
+.avatar::before { content: ''; position: absolute; inset: -22%; z-index: -1; border-radius: 50%; pointer-events: none; opacity: .85;
+  background: radial-gradient(circle, rgb(var(--accent) / .3), transparent 68%); transition: opacity .4s ease; }
+.avatar:hover { transform: scale(1.03); box-shadow: 0 0 42px rgb(var(--accent) / .55), 0 0 110px rgb(var(--accent) / .35); }
+.avatar:hover::before { opacity: 1; }
+.avatar-ring { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgb(var(--accent) / .85); opacity: 0; pointer-events: none; }
+.avatar.pulse { animation: glow-burst .8s ease-out; }
+.avatar.pulse .avatar-ring { animation: ring-out .8s ease-out; }
+@keyframes glow-burst { 40% { box-shadow: 0 0 64px rgb(var(--accent) / .95), 0 0 170px rgb(var(--accent) / .6); } }
+@keyframes ring-out { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .avatar, .avatar::before { transition: none; } .avatar:hover { transform: none; }
+  .avatar.pulse, .avatar.pulse .avatar-ring { animation: none; }
+}
+
+/* Custom cursor (shown only after the first real mouse move; native cursor is the fallback) */
+.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; border-radius: 50%; opacity: 0; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: rgb(var(--accent)); box-shadow: 0 0 10px rgb(var(--accent) / .8); transition: opacity .2s; }
+.cursor-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid rgb(var(--accent) / .5); box-shadow: 0 0 14px rgb(var(--accent) / .25);
+  transition: opacity .2s, width .2s, height .2s, margin .2s, box-shadow .2s, background-color .2s; }
+.cursor-ring.is-hover { width: 52px; height: 52px; margin: -26px 0 0 -26px; background: rgb(var(--accent) / .08); box-shadow: 0 0 24px rgb(var(--accent) / .5); }
+.custom-cursor .cursor-dot, .custom-cursor .cursor-ring { opacity: 1; }
+.custom-cursor, .custom-cursor * { cursor: none !important; }
+.cursor-off .cursor-dot, .cursor-off .cursor-ring { opacity: 0; }
+@media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
